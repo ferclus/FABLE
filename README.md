@@ -2,68 +2,56 @@
 
 **Your web, understood.**
 
-FABLE is a browser assistant that helps people complete tasks on websites. The user describes a goal in natural language; FABLE examines the current page, identifies relevant interface elements, and guides the user visually while the user remains in control.
+FABLE is being developed in two complementary forms:
 
-## MVP
+- **FABLE 1.0** is a Chrome Manifest V3 extension. It scans visible page controls on request and highlights destinations in the current tab.
+- **FABLE 2.0** is a standalone web app. It can run without installing a browser extension. You import copied page links/content, describe your goal, and its local semantic model ranks relevant destinations.
 
-The first demonstration uses a fictional online shop at `/demo.html`.
+## FABLE 2.0 web preview
 
-Example request: "Where can I find my orders?"
+1. Open the hosted FABLE web app, or run it locally with the commands below.
+2. Choose **Try the MONO Market demo** to test the experience immediately.
+3. For a real page, copy a section containing links and paste it into the import box. If the clipboard provides HTML, FABLE extracts link labels and destinations. You can also paste labelled URLs, one per line.
+4. Describe what you are trying to find.
+5. Open a suggested destination yourself.
 
-The current prototype can inspect visible links and buttons on demand, use a replaceable provider interface, rank simple text matches locally, validate suggested targets, and highlight a selected result. The included local provider is deterministic keyword matching, **not a generative AI model**.
+The web app cannot directly inspect another browser tab. This is a browser security boundary, not a FABLE setting. The user must provide the page content. The web app never claims it has scanned a page that it has not received.
 
-## Run locally
+## Local development
 
-Requirements: Node.js and npm.
+Requires Node.js 22+ and npm.
 
 ```bash
 npm install
+npm test
+npm run build
 npm run dev
 ```
 
-Open the local Vite URL and add `/demo.html` to test the fictional shop in a browser.
+- Open the Vite URL to use FABLE 2.0.
+- The extension files are built alongside the web app in `dist/`.
+- `dist/index.html` is the web app entry point.
+- `dist/sidepanel.html` is the extension side panel entry point.
 
-To build the extension:
+## AI and privacy
 
-```bash
-npm run build
-```
+- The multilingual semantic model runs in the browser through Transformers.js.
+- No paid inference API, account, or API key is used.
+- The first model use downloads model files from Hugging Face and requires an internet connection.
+- Imported page text and requests are processed locally by the model. The model download itself contacts the model host.
+- Imported HTML is parsed as inert content. It is never executed.
+- HTTP(S) link query strings and fragments are stripped before matching.
+- The web app does not upload imported content to a FABLE backend.
 
-Then load the generated `dist` folder as an unpacked extension in a Chromium-based browser. Enable the extension's access to the page and reload the demo tab after installation.
+## What FABLE does not do
 
-## Initial technical direction
+- It does not read other tabs directly from the web app.
+- It does not automatically click links, submit forms, make purchases, send messages, or change account settings.
+- It does not guarantee a correct match on every website.
+- The semantic model is an embedding model, not a general-purpose generative chatbot.
 
-- Browser extension: Chrome Manifest V3
-- Language: TypeScript
-- UI: React
-- Build tooling: Vite
-- Page inspection: content script using the DOM
-- AI integration: provider-independent adapter (planned)
-- Initial providers to evaluate: Gemini API and OpenRouter, subject to current free-tier limits and terms
+## Cost and status
 
-## Safety and privacy
+FABLE is designed around a €0 starting budget: no paid API, server, hosting subscription, or user account is required by the code. A static host may be used if available on a free tier, subject to that host's limits and terms. Chrome Web Store publication is not included.
 
-The scanner is injected only after the user opens FABLE and requests a scan. It reads visible links and buttons only. It does not collect form values, passwords, payment details, authentication tokens, or full page contents.
-
-The AI may eventually interpret requests and propose a structured navigation plan. A deterministic local layer must validate proposed targets against elements actually observed on the page.
-
-The AI must not execute arbitrary JavaScript or click freely. Guidance is presented to the user, who remains in control.
-
-## Non-negotiable budget constraint
-
-**Initial budget: €0.**
-
-Do not add paid APIs, subscriptions, hosting, domains, or services. Do not enable billing. Free tiers may have changing quotas and terms; the application must handle quota exhaustion gracefully and must never silently switch to a paid service.
-
-Never put provider API keys in the public browser extension. Any future hosted integration requires a secure server-side design and a separate budget decision.
-
-## Current status
-
-- [x] Initial project scaffold
-- [x] Fictional storefront page
-- [x] Visible page element scanner
-- [x] Local text matching and visual highlighting
-- [x] Provider-independent AI interface and offline local provider
-- [x] Validation that suggested targets exist on the scanned page
-- [ ] Real hosted AI provider integration
-- [ ] Automated build and browser testing
+FABLE 2.0 is a preview and still needs real-browser testing across browsers, clipboard formats, and varied websites.
