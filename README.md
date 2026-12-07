@@ -1,63 +1,57 @@
-# FABLE v1.0 preview
+# FABLE
 
 **Your web, understood.**
 
-FABLE is a Chrome Manifest V3 side-panel extension that helps users find visible links and buttons on the current website. Describe what you want in natural language; FABLE scans the page only after you ask, ranks likely destinations, and highlights the one you choose. It never clicks for you.
+FABLE is being developed in two complementary forms:
 
-## What's included
+- **FABLE 1.0** is a Chrome Manifest V3 extension. It scans visible page controls on request and highlights destinations in the current tab.
+- **FABLE 2.0** is a standalone web app. It can run without installing a browser extension. You import copied page links/content, describe your goal, and its local semantic model ranks relevant destinations.
 
-- A React side-panel interface with example prompts and clear scan feedback.
-- On-demand scanning of up to 150 visible, labelled links and buttons.
-- A multilingual local semantic model using sentence embeddings.
-- A keyword-only fallback if the model cannot load.
-- Target validation against the latest page scan.
-- Highlight and clear-highlight controls.
-- URL query strings and fragments are removed before page metadata is passed to the local model.
+## FABLE 2.0 web preview
 
-**AI scope:** the included model is a semantic matching model, not a generative chatbot. It ranks likely controls; it does not reason like a general-purpose assistant or guarantee the best result.
+1. Open the hosted FABLE web app, or run it locally with the commands below.
+2. Choose **Try the MONO Market demo** to test the experience immediately.
+3. For a real page, copy a section containing links and paste it into the import box. If the clipboard provides HTML, FABLE extracts link labels and destinations. You can also paste labelled URLs, one per line.
+4. Describe what you are trying to find.
+5. Open a suggested destination yourself.
 
-## Try the demo
+The web app cannot directly inspect another browser tab. This is a browser security boundary, not a FABLE setting. The user must provide the page content. The web app never claims it has scanned a page that it has not received.
 
-1. Download or clone this repository.
-2. Install Node.js 22 or newer and npm.
-3. Run `npm install`.
-4. Run `npm run build`.
-5. In Chrome, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
-6. Select the generated `dist` folder.
-7. Open the included `demo.html` file from the repository in a browser tab, reload it after installing FABLE, then open FABLE from the toolbar.
-8. Try: **Where can I find my orders?** Select the suggested result to highlight it.
+## Local development
 
-The first semantic search downloads the model from Hugging Face. This is a one-time initial download that may take a little while; internet access is required. Later runs use the browser cache when available.
-
-## Privacy and safety
-
-- FABLE scans only after the user submits a request.
-- It reads visible labels and link destinations, not form values or page contents.
-- Query strings and URL fragments are stripped from destinations.
-- Inference is performed locally in the extension. No AI inference API or user API key is used.
-- Model downloads contact Hugging Face. The model files are not bundled in the repository.
-- FABLE only highlights targets. It does not click, submit forms, purchase, send messages, or change account settings.
-
-## Build and verification
+Requires Node.js 22+ and npm.
 
 ```bash
 npm install
+npm test
 npm run build
+npm run dev
 ```
 
-GitHub Actions runs the navigation-plan validation tests, TypeScript type-check, and production build for pull requests and pushes to `main`.
+- Open the Vite URL to use FABLE 2.0.
+- The extension files are built alongside the web app in `dist/`.
+- `dist/index.html` is the web app entry point.
+- `dist/sidepanel.html` is the extension side panel entry point.
 
-A successful build confirms that the extension bundles and type-checks. It does **not** replace a real Chrome runtime test. The first release candidate still needs manual testing in Chrome, especially the first model download and inference.
+## AI and privacy
 
-## Cost
+- The multilingual semantic model runs in the browser through Transformers.js.
+- No paid inference API, account, or API key is used.
+- The first model use downloads model files from Hugging Face and requires an internet connection.
+- Imported page text and requests are processed locally by the model. The model download itself contacts the model host.
+- Imported HTML is parsed as inert content. It is never executed.
+- HTTP(S) link query strings and fragments are stripped before matching.
+- The web app does not upload imported content to a FABLE backend.
 
-The project is designed for a €0 starting budget: no paid API, server, hosting, or subscription. The user supplies their own computer and internet connection. Chrome Web Store publication is not included; use local unpacked installation for testing.
+## What FABLE does not do
 
-## Current limitations
+- It does not read other tabs directly from the web app.
+- It does not automatically click links, submit forms, make purchases, send messages, or change account settings.
+- It does not guarantee a correct match on every website.
+- The semantic model is an embedding model, not a general-purpose generative chatbot.
 
-- Semantic similarity is not full natural-language reasoning.
-- Search quality and thresholds need testing on varied websites and languages.
-- Some pages cannot be scanned, including Chrome internal pages, the Chrome Web Store, and sites that block script injection.
-- Dynamic pages may change after a scan; rescan if a target is no longer available.
-- Shadow DOM and complex embedded frames are not fully supported.
-- This is a preview release, not a guarantee of compatibility with every website.
+## Cost and status
+
+FABLE is designed around a €0 starting budget: no paid API, server, hosting subscription, or user account is required by the code. A static host may be used if available on a free tier, subject to that host's limits and terms. Chrome Web Store publication is not included.
+
+FABLE 2.0 is a preview and still needs real-browser testing across browsers, clipboard formats, and varied websites.
