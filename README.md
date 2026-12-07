@@ -10,7 +10,7 @@ The first demonstration uses a fictional online shop at `/demo.html`.
 
 Example request: "Where can I find my orders?"
 
-The current prototype can inspect visible links and buttons, rank simple text matches locally, and highlight a selected result. This is a deterministic prototype, **not an AI-powered implementation yet**.
+The current prototype can inspect visible links and buttons on demand, use a replaceable provider interface, rank simple text matches locally, validate suggested targets, and highlight a selected result. The included local provider is deterministic keyword matching, **not a generative AI model**.
 
 ## Run locally
 
@@ -43,7 +43,7 @@ Then load the generated `dist` folder as an unpacked extension in a Chromium-bas
 
 ## Safety and privacy
 
-The current scanner only reads visible links and buttons. It does not collect form values, passwords, payment details, authentication tokens, or full page contents.
+The scanner is injected only after the user opens FABLE and requests a scan. It reads visible links and buttons only. It does not collect form values, passwords, payment details, authentication tokens, or full page contents.
 
 The AI may eventually interpret requests and propose a structured navigation plan. A deterministic local layer must validate proposed targets against elements actually observed on the page.
 
@@ -63,5 +63,7 @@ Never put provider API keys in the public browser extension. Any future hosted i
 - [x] Fictional storefront page
 - [x] Visible page element scanner
 - [x] Local text matching and visual highlighting
-- [ ] AI provider integration
+- [x] Provider-independent AI interface and offline local provider
+- [x] Validation that suggested targets exist on the scanned page
+- [ ] Real hosted AI provider integration
 - [ ] Automated build and browser testing
