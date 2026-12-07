@@ -18,14 +18,14 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Run safety and plan validation tests
+      - name: Run safety and import tests
         run: npm test
-      - name: Type-check and build
+      - name: Type-check and build both versions
         run: npm run build
-      - name: Upload unpacked extension
+      - name: Upload FABLE 2.0 web preview and 1.0 extension
         uses: actions/upload-artifact@v4
         with:
-          name: FABLE-v1.0-preview
+          name: FABLE-v2.0-web-preview
           path: dist/
           if-no-files-found: error
           retention-days: 14
