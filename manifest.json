@@ -3,7 +3,12 @@
   "name": "FABLE",
   "version": "0.1.0",
   "description": "Your web, understood.",
-  "permissions": ["sidePanel", "storage"],
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "sidePanel",
+    "storage"
+  ],
   "host_permissions": [],
   "background": {
     "service_worker": "background.js",
@@ -11,12 +16,5 @@
   },
   "side_panel": {
     "default_path": "sidepanel.html"
-  },
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }
