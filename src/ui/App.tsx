@@ -22,7 +22,7 @@ export default function App() {
     if (!request.trim() || busy) return;
     setBusy(true);
     setMatches([]);
-    setMessage("Looking at the current page…");
+    setMessage("Loading local AI and looking at the current page…");
 
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -102,9 +102,9 @@ export default function App() {
           rows={3}
         />
         <button className="submit" type="submit" disabled={!request.trim() || busy}>
-          {busy ? "Scanning…" : "Find on this page"} <span>→</span>
+          {busy ? "Loading AI…" : "Find on this page"} <span>→</span>
         </button>
-        <p className="note">Offline preview uses local matching. No external AI service or API key is used.</p>
+        <p className="note">Local multilingual AI. First use downloads the model (about 150 MB); page content stays on your device. No AI API or subscription.</p>
       </form>
 
       <section className="results" aria-live="polite">
