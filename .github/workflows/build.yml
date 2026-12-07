@@ -22,3 +22,10 @@ jobs:
         run: npm test
       - name: Type-check and build
         run: npm run build
+      - name: Upload unpacked extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: FABLE-v1.0-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
