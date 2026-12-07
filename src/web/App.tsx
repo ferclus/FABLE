@@ -23,7 +23,7 @@ export default function App() {
   const [message, setMessage] = useState("Import the page content or try the interactive demo to get started.");
   const [busy, setBusy] = useState(false);
   const [matches, setMatches] = useState<PageElement[]>([]);
-  const [modelReady, setModelReady] = useState(false);
+  const [modelStatus, setModelStatus] = useState("Free preview · No paid API");
 
   const usableCount = useMemo(() => page?.elements.length ?? 0, [page]);
 
@@ -69,7 +69,7 @@ export default function App() {
       const found = safePlan.steps.map((step) => byId.get(step.targetId)).filter((item): item is PageElement => Boolean(item));
       setMatches(found);
       setMessage(found.length ? safePlan.explanation : safePlan.explanation || "No strong match found. Try another description.");
-      setModelReady(true);
+      setModelStatus(safePlan.explanation.includes("Keyword fallback was used") ? "Local keyword fallback used" : "Local semantic model used");
     } catch {
       setMessage("The local AI could not run in this browser. Check WebAssembly support and your connection for the first model download.");
     } finally {
@@ -135,7 +135,7 @@ export default function App() {
         </div>
       </section>
 
-      <footer className="web-footer"><span>FABLE © 2026</span><span>{modelReady ? "Local semantic model used" : "Free preview · No paid API"}</span><span>Version 2.0</span></footer>
+      <footer className="web-footer"><span>FABLE © 2026</span><span>{modelStatus}</span><span>Version 2.0</span></footer>
     </main>
   );
 }
