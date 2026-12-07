@@ -5,14 +5,19 @@ import { LocalProvider } from "./LocalProvider";
 const MODEL_ID = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
 const BATCH_SIZE = 12;
 
-type EmbeddingPipeline = Awaited<ReturnType<typeof pipeline>>;
+type EmbeddingOutput = { tolist(): number[][] };
+type EmbeddingPipeline = (
+  texts: string[],
+  options: { pooling: "mean"; normalize: true }
+) => Promise<EmbeddingOutput>;
 let extractorPromise: Promise<EmbeddingPipeline> | null = null;
 
 function getExtractor(): Promise<EmbeddingPipeline> {
   if (!extractorPromise) {
-    extractorPromise = pipeline("feature-extraction", MODEL_ID, {
+    const created = pipeline("feature-extraction", MODEL_ID, {
       dtype: "q8"
-    }).catch((error) => {
+    }) as unknown as Promise<EmbeddingPipeline>;
+    extractorPromise = created.catch((error) => {
       extractorPromise = null;
       throw error;
     });
