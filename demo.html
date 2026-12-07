@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONO Market | Everyday, made better</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#211b2b;background:#faf9fc;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}body{margin:0}.announcement{background:#21172f;color:#eee7fa;text-align:center;padding:9px;font-size:11px;letter-spacing:.08em}
+    header{height:76px;background:#fff;border-bottom:1px solid #eeeaf2;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,24px);gap:24px}
+    .logo{font-size:21px;font-weight:900;letter-spacing:.16em}.logo span{color:#9462d5}.nav{display:flex;gap:26px;align-items:center}.nav a,.account a{color:#51485c;text-decoration:none;font-size:13px}.nav a:hover,.account a:hover{color:#8552c5}.account{display:flex;gap:18px;align-items:center}
+    main{max-width:1120px;margin:0 auto;padding:52px 24px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;color:#9564c9}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.06em;margin:12px 0}.hero p{color:#746b7d;line-height:1.7;max-width:430px}.hero-art{min-height:290px;border-radius:26px;background:linear-gradient(135deg,#e9dafa,#c5a5ed 55%,#8960bd);display:grid;place-items:center;overflow:hidden}.orb{width:190px;height:190px;border-radius:42% 58% 58% 42%;background:linear-gradient(145deg,#fff,#eadbff 42%,#9b6bd2);box-shadow:25px 28px 55px #53317b55;transform:rotate(-18deg);display:grid;place-items:center;font-size:76px;color:#8b5dc1}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin:58px 0 20px}.section-head h2{margin:0;font-size:25px;letter-spacing:-.04em}.products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.product{background:#fff;border:1px solid #eeeaf2;border-radius:18px;padding:14px}.product-art{height:150px;border-radius:12px;display:grid;place-items:center;font-size:54px;background:#f0e9f8}.product:nth-child(2) .product-art{background:#e8eff0}.product:nth-child(3) .product-art{background:#f5e9e4}.product h3{font-size:14px;margin:14px 0 5px}.product p{font-size:12px;color:#857b8e;margin:0}.price{font-weight:800;margin-top:12px;font-size:13px}
+    footer{margin-top:60px;padding:24px 5vw;background:#21172f;color:#cfc4dc;font-size:11px;display:flex;justify-content:space-between}
+    @media(max-width:700px){header{padding:0 16px}.nav{display:none}.hero{grid-template-columns:1fr}.hero-art{min-height:210px}.products{grid-template-columns:1fr}.section-head{margin-top:38px}main{padding:34px 18px}}
+  </style>
+</head>
+<body>
+  <div class="announcement">COMPLIMENTARY SHIPPING ON ORDERS OVER €60</div>
+  <header>
+    <a class="logo" href="#" aria-label="MONO Market home">MONO<span>.</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#new">New arrivals</a><a href="#collection">Collection</a><a href="#about">Our story</a>
+    </nav>
+    <div class="account">
+      <a href="#search">Search</a>
+      <a href="#account" data-fable-target="account">My account</a>
+      <a href="#orders" data-fable-target="orders" aria-label="My orders">My orders</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="eyebrow">THE EVERYDAY EDIT</span><h1>Small things.<br/>Better days.</h1><p>Thoughtful objects for slower mornings, brighter spaces and all the little moments in between.</p></div>
+      <div class="hero-art" aria-label="Decorative abstract purple object"><div class="orb">✳</div></div>
+    </section>
+    <section id="collection">
+      <div class="section-head"><div><span class="eyebrow">CURATED FOR YOU</span><h2>Popular right now</h2></div><span style="font-size:12px;color:#8c8294">A few good things</span></div>
+      <div class="products">
+        <article class="product"><div class="product-art">☕</div><h3>Studio ceramic cup</h3><p>Hand-finished stoneware</p><div class="price">€24.00</div></article>
+        <article class="product"><div class="product-art">◌</div><h3>Soft form vase</h3><p>A quiet statement piece</p><div class="price">€38.00</div></article>
+        <article class="product"><div class="product-art">✧</div><h3>Evening light lamp</h3><p>Warm light, simple form</p><div class="price">€52.00</div></article>
+      </div>
+    </section>
+  </main>
+  <footer><span>MONO MARKET</span><span>Demo storefront for FABLE · No real purchases</span></footer>
+</body>
+</html>
