@@ -62,7 +62,7 @@ export default function App() {
       if (imported) {
         setPage(imported);
         setMatches([]);
-        setMessage(`${imported.elements.length} liens détectés dans le contenu copié. Tu peux maintenant poser ta question.`);
+        setMessage(`Import terminé : ${imported.elements.length} liens et ${imported.content.length} extraits de texte. Tu peux maintenant poser ta question.`);
       }
     }
   }
