@@ -1,16 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  root,
   plugins: [react()],
   build: {
     rollupOptions: {
       input: {
-        sidepanel: resolve(__dirname, "sidepanel.html"),
-        demo: resolve(__dirname, "demo.html"),
-        background: resolve(__dirname, "src/background.ts"),
-        content: resolve(__dirname, "src/content.ts")
+        sidepanel: resolve(root, "sidepanel.html"),
+        demo: resolve(root, "demo.html"),
+        background: resolve(root, "src/background.ts"),
+        content: resolve(root, "src/content.ts")
       },
       output: {
         entryFileNames: (chunk) =>
