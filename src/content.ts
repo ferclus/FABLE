@@ -1,5 +1,3 @@
-export {};
-
 type ScannedElement = {
   id: string;
   tagName: string;
