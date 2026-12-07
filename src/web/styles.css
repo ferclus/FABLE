@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   color: #f7f3ff;
   background: #100d18;
   font-synthesis: none;
@@ -30,7 +29,7 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 .fable-app { width: min(1120px, calc(100% - 56px)); margin: 0 auto; }
 .topbar { height: 82px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
 .brand { display:flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; }
-.brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:13px; color:#21152f; font:700 22px "Space Grotesk",sans-serif; background:linear-gradient(145deg,#e1caff,#a76cf1 68%,#7542b8); box-shadow:0 6px 26px #a36be34d; }
+.brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:13px; color:#21152f; font:700 22px Inter, ui-sans-serif, sans-serif; background:linear-gradient(145deg,#e1caff,#a76cf1 68%,#7542b8); box-shadow:0 6px 26px #a36be34d; }
 .brand-name { font:700 17px "Space Grotesk",sans-serif; letter-spacing:.19em; }
 .topbar-right { display:flex; align-items:center; gap:10px; color:#a99dbb; font-size:9px; font-weight:700; letter-spacing:.15em; }
 .status-dot,.state-indicator { display:inline-block; width:7px; height:7px; border-radius:50%; background:#8be0b0; box-shadow:0 0 12px #8be0b077; }
