@@ -41,9 +41,12 @@ export default function App() {
   const [modelStatus, setModelStatus] = useState("IA locale · aucune API payante");
 
   function loadDemo() {
+    setDemoPath(null);
     setPage({ title: "MONO Market · Boutique de démonstration", elements: DEMO_ELEMENTS, source: "Démo interactive" });
     setMatches([]);
-    setMessage("La boutique de démonstration est prête. Pose ta question en français ou en anglais.");
+    setGoal("Où sont mes commandes ?");
+    setMessage("Démo chargée ! FABLE a préparé une question : clique sur « Trouver la réponse » pour voir où se trouvent tes commandes.");
+    setModelStatus("Démo locale · prête");
     setPasteText("");
     setPasteHtml("");
   }
