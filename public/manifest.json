@@ -3,10 +3,12 @@
   "name": "FABLE",
   "version": "0.1.0",
   "description": "Your web, understood.",
-  "permissions": ["sidePanel", "storage"],
+  "permissions": ["sidePanel", "storage", "activeTab"],
+  "action": {
+    "default_title": "Open FABLE"
+  },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
