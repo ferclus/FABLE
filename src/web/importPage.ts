@@ -71,8 +71,16 @@ export function importPageContent(html: string, plain: string, baseUrl: string):
       const text = cleanText(node.textContent || "");
       if (text) textBlocks.push(text);
     });
-    const bodyText = (doc.body.textContent || "").split(/[\n\r]+/).map(cleanText).filter(Boolean);
-    textBlocks.push(...bodyText);
+    // Modern sites often render playlist rows with nested divs instead of semantic list items.
+    doc.querySelectorAll("div").forEach((node) => {
+      const hasNestedBlock = Boolean(node.querySelector("div,p,li,article,section"));
+      const text = cleanText(node.textContent || "");
+      if (!hasNestedBlock && text.length >= 3 && text.length <= 240) textBlocks.push(text);
+    });
+    if (!textBlocks.length) {
+      const bodyText = (doc.body.textContent || "").split(/[\n\r]+/).map(cleanText).filter(Boolean);
+      textBlocks.push(...bodyText);
+    }
     content = makeContentBlocks(textBlocks);
   }
 
