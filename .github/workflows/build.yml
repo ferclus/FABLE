@@ -2,9 +2,9 @@ name: Build FABLE
 
 on:
   push:
-    branches: ["main", "release/v2.0-web", "fix/**", "design/**"]
+    branches: ["main", "release/v2.0-web", "fix/**", "design/**", "feature/**"]
   pull_request:
-    branches: ["main", "release/v2.0-web"]
+    branches: ["main", "release/v2.0-web", "design/**"]
 
 permissions:
   contents: read
