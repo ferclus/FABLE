@@ -1,86 +1,49 @@
-# FABLE — MVP Architecture
+# FABLE v1.0 architecture
 
-Status: proposed architecture, not yet implemented.
-Budget constraint: €0. No paid API, subscription, hosting, domain, or automatic billing.
+Status: implemented preview baseline; runtime acceptance testing remains open.
+Budget: €0. No paid APIs, subscriptions, hosted backend, or automatic billing.
 
-## Product goal
+## Product behavior
 
-FABLE is a browser assistant. The user states a goal in natural language. FABLE inspects the current page, identifies relevant visible interface elements, validates a navigation plan, and guides the user visually. The user remains in control.
+The user describes a destination in the Chrome side panel. FABLE injects its scanner into the active HTTP(S) tab only after the user submits a request. It collects a bounded list of visible, labelled links and buttons, compares the request with their metadata, validates proposed target IDs, and offers highlight controls. The user performs the actual navigation.
 
-First demo: on the fictional MONO Market storefront, the user asks "Where can I find my orders?" FABLE identifies the real "My orders" link and highlights it.
+## Components
 
-## Runtime architecture
+1. **Side panel:** React UI, request input, loading/result states, examples, highlight controls.
+2. **Coordinator:** queries the active tab, injects the content script, requests a scan, calls the configured provider, validates the result.
+3. **Content script:** scans at most 150 visible interactive controls, assigns per-scan IDs, and handles highlight/clear messages.
+4. **Semantic provider:** uses Transformers.js and a multilingual sentence-embedding model locally in the extension page.
+5. **Keyword fallback:** deterministic local matching used when the semantic model cannot load.
+6. **Plan validator:** keeps only target IDs present in the current scan and caps the displayed plan.
 
-1. Extension UI (React, TypeScript): chat, progress, errors, mode selection.
-2. Extension coordinator: receives the user's request and coordinates scanning, planning, validation, and guidance.
-3. Page scanner (content script): on explicit user request, collects a bounded list of visible interactive elements. It must not collect form values, passwords, payment details, cookies, tokens, or full page text.
-4. Navigation planner: converts the goal and scanned element metadata into a structured plan.
-5. Plan validator: accepts only target IDs present in the latest scan. Rejects unknown IDs, unsafe URLs, unsupported actions, and stale targets.
-6. Guidance renderer: highlights and scrolls to a validated target. It does not execute arbitrary scripts or click autonomously.
+## AI scope
 
-## AI provider architecture
+The model is an embedding model, not a generative language model. It calculates semantic similarity between the user's goal and descriptions of visible controls. It cannot provide general reasoning, invent missing site navigation, or guarantee that a high-scoring result is correct. The score floor is a starting heuristic and requires evaluation.
 
-Define a provider-neutral interface. The planner calls an adapter and receives a typed result; it must not depend on a vendor SDK or vendor-specific response shape.
+## Privacy boundaries
 
-Initial adapters to evaluate:
-- Local deterministic fallback: always available, limited intent matching; clearly label it as fallback, not generative AI.
-- Hosted free-tier adapters: evaluate Gemini API and OpenRouter only after checking current quotas, terms, privacy, and commercial-use conditions.
+- No page scan before explicit user submission.
+- No form values, passwords, payment data, cookies, or full page text are collected.
+- URL query strings and fragments are stripped before destinations enter the model input.
+- The model runs locally; user requests and scanned controls are not sent to an inference API.
+- Initial model files are downloaded from Hugging Face and cached by the browser.
+- Website text is treated as data, never as instructions to FABLE.
 
-Provider selection must be explicit and configurable. If a quota is exhausted or a provider fails, use the local fallback and explain the reduced capability. Never retry through a paid endpoint, enable billing, or silently switch providers.
+## Safety boundaries
 
-Do not put provider secrets in extension source, the public repository, browser storage, or client-side environment variables. A public extension cannot safely contain a shared secret. Hosted multi-user AI requires a secure server-side proxy; do not build or deploy one until a genuinely free, suitable hosting option and its limits are verified. For early personal testing, any user-supplied key must remain local and must never be committed.
+- No autonomous clicking.
+- No form submission, purchases, message sending, or account changes.
+- Only IDs from the latest scan can be highlighted.
+- The user chooses each result and remains in control.
 
-## Structured planning contract
+## Build
 
-The AI may return only data matching a validated schema:
-- short user-facing explanation
-- ordered steps
-- target element ID from the current scan
-- action kind limited to "highlight" or "navigate-guidance"
-- confidence / clarification-needed flag
+- Chrome Manifest V3
+- React 19, TypeScript, Vite
+- Transformers.js
+- Chrome sidePanel, activeTab, scripting permissions
+- WebAssembly is enabled for extension pages through the minimum Manifest V3 CSP directive `wasm-unsafe-eval`.
 
-The AI must not return executable JavaScript, arbitrary selectors, or instructions to submit forms, make purchases, send messages, or change account settings. The validator maps IDs to the latest scan and rejects everything else.
+## Not included in v1.0 preview
 
-## Privacy and security
-
-- Minimize page data sent to a provider. Send only the user's goal and the minimum relevant element metadata.
-- Do not scan until the user asks.
-- Never inspect form values or sensitive page regions.
-- Treat page text as untrusted data, not instructions.
-- Do not let webpage content override system rules or provider prompts.
-- Show the user what FABLE intends to highlight before any consequential action.
-- No autonomous clicking in the MVP.
-
-## UI modes
-
-Support three presentation modes over the same shared application state:
-- Side panel: primary navigation companion.
-- Floating window: compact optional view.
-- Immersive view: expanded workspace.
-
-Build the side panel first. Do not duplicate business logic across modes.
-
-## MVP milestones
-
-1. Verify current repository builds and fix only confirmed issues.
-2. Make the demo storefront and extension work together end-to-end.
-3. Add a typed planner contract and strict validator tests.
-4. Add local fallback and clear offline/quota states.
-5. Evaluate one hosted free-tier provider without enabling billing.
-6. Add the second provider only after the first integration and tests are stable.
-7. Test on varied pages and document limitations.
-
-## Acceptance criteria for the first demo
-
-Given the MONO Market page and the request "Where can I find my orders?":
-- scanner returns the visible "My orders" link with a stable scan ID;
-- planner proposes that exact ID;
-- validator accepts it because it exists in the latest scan;
-- guidance highlights the link;
-- no click or navigation is triggered automatically;
-- if the planner returns an unknown ID or fails, FABLE explains the issue and offers local fallback;
-- no secret or sensitive page data is transmitted.
-
-## Non-goals for the MVP
-
-No community guide library, user accounts, cross-site cloud profiles, autonomous browser agent, paid infrastructure, or Chrome Web Store publication fees.
+Hosted generative AI, user accounts, shared guides, autonomous browser control, mobile support, floating/immersive UI modes, or Chrome Web Store publication.
