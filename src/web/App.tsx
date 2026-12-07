@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ClipboardEvent, FormEvent } from "react";
 import { matchNavigationIntent } from "../ai/intentMatcher";
+import { findPageContent } from "../ai/contentSearch";
 import { validateNavigationPlan } from "../ai/validatePlan";
 import type { PageElement } from "../ai/types";
 import { importPageContent, type ImportedPage } from "./importPage";
@@ -42,7 +43,7 @@ export default function App() {
 
   function loadDemo() {
     setDemoPath(null);
-    setPage({ title: "MONO Market · Boutique de démonstration", elements: DEMO_ELEMENTS, source: "Démo interactive" });
+    setPage({ title: "MONO Market · Boutique de démonstration", elements: DEMO_ELEMENTS, content: [], source: "Démo interactive" });
     setMatches([]);
     setGoal("Où sont mes commandes ?");
     setMessage("La boutique de démonstration est prête. Lance la recherche pour trouver tes commandes.");
@@ -88,27 +89,49 @@ export default function App() {
     setDemoPath(null);
     setMessage("Je cherche la rubrique qui correspond à ta demande…");
     try {
+      const contentMatches = findPageContent(query, page.content);
+      if (contentMatches.length) {
+        setMatches(contentMatches);
+        setMessage("J'ai trouvé des extraits correspondants dans le contenu importé. Voici les passages pertinents.");
+        setModelStatus("Recherche libre dans le contenu · locale");
+        return;
+      }
+
       const intentResult = matchNavigationIntent(query, page.elements);
       if (intentResult) {
         setMatches(intentResult.elements);
         setMessage(intentResult.explanation);
-        setModelStatus("Compréhension des demandes · locale");
+        setModelStatus("Repérage de rubriques · local");
+        return;
+      }
+
+      const onlyBareUrls = page.content.length === 0 && page.elements.length > 0 &&
+        page.elements.every((item) => {
+          if (!item.href) return false;
+          try { return item.name.toLocaleLowerCase() === new URL(item.href).hostname.toLocaleLowerCase(); }
+          catch { return false; }
+        });
+      if (onlyBareUrls || (page.content.length === 0 && page.elements.length === 0)) {
+        setMatches([]);
+        setMessage("Je n'ai que l'adresse du site, pas son contenu. Copie le texte visible de la page (ou la liste des morceaux) puis colle-le ici. FABLE ne va pas inventer une réponse à partir d'une simple URL.");
+        setModelStatus("Contenu de page nécessaire");
         return;
       }
 
       const { SemanticProvider } = await import("../ai/providers/SemanticProvider");
       const provider = new SemanticProvider();
-      const plan = await provider.createNavigationPlan(query, page.elements);
-      const safePlan = validateNavigationPlan(plan, page.elements);
-      const byId = new Map(page.elements.map((item) => [item.id, item]));
+      const searchableElements = [...page.content, ...page.elements];
+      const plan = await provider.createNavigationPlan(query, searchableElements);
+      const safePlan = validateNavigationPlan(plan, searchableElements);
+      const byId = new Map(searchableElements.map((item) => [item.id, item]));
       const found = safePlan.steps.map((step) => byId.get(step.targetId)).filter((item): item is PageElement => Boolean(item));
       setMatches(found);
       setMessage(found.length
-        ? `J'ai repéré ${found.length === 1 ? "une rubrique" : "des rubriques"} qui pourraient correspondre : ${found.map((item) => item.name).join(", ")}. ${safePlan.explanation}`
-        : "Je n'ai pas trouvé de destination suffisamment pertinente dans les éléments importés. Essaie de copier davantage de liens ou de reformuler ta demande.");
+        ? "J'ai repéré des éléments potentiellement pertinents dans le contenu importé. Vérifie les extraits avant de t'y fier."
+        : "Je n'ai pas trouvé d'information suffisamment pertinente dans ce qui a été importé. Essaie de copier davantage de contenu de la page.");
       setModelStatus(safePlan.explanation.includes("Keyword fallback was used")
         ? "Mode de secours · mots-clés"
-        : "Modèle sémantique multilingue · local");
+        : "Recherche sémantique locale");
     } catch {
       setMessage("L'IA locale n'a pas pu démarrer. Vérifie la connexion pour le premier téléchargement du modèle, puis réessaie.");
       setModelStatus("IA locale indisponible");
@@ -155,7 +178,7 @@ export default function App() {
                 <label className="visually-hidden" htmlFor="web-goal">Que cherchez-vous ?</label>
                 <textarea id="web-goal" className="question-input" value={goal} onChange={(event) => setGoal(event.target.value.slice(0, 300))} placeholder="Ex. : Où trouver mes dernières commandes ?" rows={2} disabled={!page || busy} />
                 <div className="search-bottom">
-                  <span className="input-hint">{page ? `Page prête · ${page.elements.length} éléments analysables` : "Chargez une page ou lancez la démo pour commencer."}</span>
+                  <span className="input-hint">{page ? `Page prête · ${page.elements.length} liens · ${page.content.length} extraits` : "Chargez une page ou lancez la démo pour commencer."}</span>
                   <button className="find-button" type="submit" disabled={!page || !goal.trim() || busy}>{busy ? "Recherche…" : "Trouver la réponse"} <span>→</span></button>
                 </div>
               </form>
@@ -171,7 +194,7 @@ export default function App() {
               {matches.length > 0 && <div className="answer-results">
                 {matches.map((item, index) => <article className="answer-result" key={item.id}>
                   <span className="result-number">0{index + 1}</span>
-                  <span className="result-copy"><strong>{item.name}</strong><small>{item.href ? "Lien correspondant à votre demande" : "Élément repéré sur la page"}</small></span>
+                  <span className="result-copy"><strong>{item.name}</strong><small>{item.tagName === "text" ? "Extrait du contenu importé" : item.href ? "Lien correspondant à votre demande" : "Élément repéré sur la page"}</small></span>
                   {page?.source === "Démo interactive" && DEMO_PATHS[item.id]
                     ? <button className="route-button" type="button" onClick={() => setDemoPath(item.id)}>Voir le parcours <span>→</span></button>
                     : item.href ? <a href={item.href} target="_blank" rel="noreferrer">Ouvrir <span>↗</span></a> : <span className="manual-action">À repérer</span>}
