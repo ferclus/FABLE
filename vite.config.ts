@@ -7,10 +7,12 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   root,
+  base: "./",
   plugins: [react()],
   build: {
     rollupOptions: {
       input: {
+        web: resolve(root, "index.html"),
         sidepanel: resolve(root, "sidepanel.html"),
         demo: resolve(root, "demo.html"),
         background: resolve(root, "src/background.ts"),
