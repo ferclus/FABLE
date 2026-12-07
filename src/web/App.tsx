@@ -5,7 +5,6 @@ import { validateNavigationPlan } from "../ai/validatePlan";
 import type { PageElement } from "../ai/types";
 import { importPageContent, type ImportedPage } from "./importPage";
 
-
 const DEMO_ELEMENTS: PageElement[] = [
   { id: "demo-orders", tagName: "a", role: "link", name: "My orders", href: "https://mono.example/account/orders" },
   { id: "demo-account", tagName: "a", role: "link", name: "My account", href: "https://mono.example/account" },
@@ -39,13 +38,14 @@ export default function App() {
   const [matches, setMatches] = useState<PageElement[]>([]);
   const [demoPath, setDemoPath] = useState<string | null>(null);
   const [modelStatus, setModelStatus] = useState("IA locale · aucune API payante");
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   function loadDemo() {
     setDemoPath(null);
     setPage({ title: "MONO Market · Boutique de démonstration", elements: DEMO_ELEMENTS, source: "Démo interactive" });
     setMatches([]);
     setGoal("Où sont mes commandes ?");
-    setMessage("Démo chargée ! FABLE a préparé une question : clique sur « Trouver la réponse » pour voir où se trouvent tes commandes.");
+    setMessage("La boutique de démonstration est prête. Lance la recherche pour trouver tes commandes.");
     setModelStatus("Démo locale · prête");
     setPasteText("");
     setPasteHtml("");
@@ -81,11 +81,14 @@ export default function App() {
   async function findDestination(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!page || !goal.trim() || busy) return;
+    const query = goal.trim();
+    setRecentSearches((previous) => [query, ...previous.filter((item) => item !== query)].slice(0, 4));
     setBusy(true);
     setMatches([]);
+    setDemoPath(null);
     setMessage("Je cherche la rubrique qui correspond à ta demande…");
     try {
-      const intentResult = matchNavigationIntent(goal.trim(), page.elements);
+      const intentResult = matchNavigationIntent(query, page.elements);
       if (intentResult) {
         setMatches(intentResult.elements);
         setMessage(intentResult.explanation);
@@ -95,7 +98,7 @@ export default function App() {
 
       const { SemanticProvider } = await import("../ai/providers/SemanticProvider");
       const provider = new SemanticProvider();
-      const plan = await provider.createNavigationPlan(goal.trim(), page.elements);
+      const plan = await provider.createNavigationPlan(query, page.elements);
       const safePlan = validateNavigationPlan(plan, page.elements);
       const byId = new Map(page.elements.map((item) => [item.id, item]));
       const found = safePlan.steps.map((step) => byId.get(step.targetId)).filter((item): item is PageElement => Boolean(item));
@@ -115,76 +118,60 @@ export default function App() {
   }
 
   return (
-    <main className="fable-app">
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="FABLE accueil">
-          <span className="brand-mark">F</span>
-          <span className="brand-name">FABLE</span>
-        </a>
-        <div className="topbar-right"><span className="status-dot" /> VERSION WEB 2.0 <span className="topbar-divider" /> GRATUIT</div>
-      </header>
-
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> TON ASSISTANT DE NAVIGATION</div>
-          <h1>Le web, sans<br /><span>chercher partout.</span></h1>
-          <p>Dis ce que tu veux faire. FABLE repère la bonne rubrique et t'explique où aller.</p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="wordmark" href="#accueil" aria-label="FABLE accueil">FABLE<span>.</span></a>
+        <div className="side-label">ESPACE</div>
+        <nav className="side-nav" aria-label="Navigation principale">
+          <a className="nav-link active" href="#accueil">Accueil</a>
+          <a className="nav-link" href="#recherche">Recherche</a>
+          <a className="nav-link" href="#fonctionnalites">Fonctionnalités</a>
+          <a className="nav-link" href="#a-propos">À propos</a>
+        </nav>
+        <div className="sidebar-bottom">
+          <span className="sidebar-version">FABLE 2.0</span>
+          <span className="sidebar-caption">Assistant de navigation</span>
+          <span className="sidebar-status"><i /> Version web</span>
         </div>
-        <div className="hero-orbit" aria-hidden="true">
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="orbit-core"><span>F</span><i>✦</i></div>
-          <div className="orbit-tag orbit-tag-top">LOCAL AI</div>
-          <div className="orbit-tag orbit-tag-bottom">YOU'RE IN CONTROL</div>
-        </div>
-      </section>
+      </aside>
 
-      <section className="workspace">
-        <div className="workspace-heading">
-          <div><span className="section-kicker">ESPACE DE TRAVAIL</span><h2>On cherche quoi ?</h2></div>
-          <span className="privacy-chip"><span className="status-dot" /> PRIVÉ PAR DÉFAUT</span>
-        </div>
+      <main className="main-content" id="accueil">
+        <header className="topbar">
+          <span className="breadcrumb">FABLE <span>/</span> Accueil</span>
+          <div className="topbar-meta"><span className="live-dot" /> EN VERSION BÊTA <span className="topbar-separator" /> GRATUIT</div>
+        </header>
 
-        <div className="workspace-grid">
-          <section className="panel source-panel">
-            <div className="panel-head"><span className="step-index">01</span><div><h3>Choisis une page</h3><p>Commence avec la démo ou importe un site.</p></div></div>
-            <button className="demo-card" type="button" onClick={loadDemo}>
-              <span className="demo-icon">✦</span>
-              <span className="demo-copy"><strong>Essayer la démo</strong><small>Une boutique fictive, prête à explorer</small></span>
-              <span className="demo-arrow">↗</span>
-            </button>
-            <div className="or-divider"><span>OU IMPORTE TON CONTENU</span></div>
-            <form onSubmit={importManual}>
-              <label htmlFor="page-content">LIENS OU CONTENU COPIÉ</label>
-              <textarea id="page-content" value={pasteText} onChange={(event) => { setPasteText(event.target.value.slice(0, 12000)); setPasteHtml(""); }} onPaste={handlePaste} placeholder={"Copie les liens d'une page et colle-les ici.\nExemple :\nMes commandes | https://site.fr/commandes\nAide | https://site.fr/aide"} rows={5} />
-              <button className="import-button" type="submit" disabled={!pasteText.trim() && !pasteHtml}>Importer la page <span>→</span></button>
-            </form>
-            <div className={page ? "page-state is-loaded" : "page-state"}>
-              <span className="state-indicator" />
-              <span><strong>{page ? page.title : "Aucune page chargée"}</strong><small>{page ? `${page.elements.length} éléments · ${page.source}` : "Ta page reste sous ton contrôle."}</small></span>
-            </div>
-          </section>
+        <div className="content-grid">
+          <div className="primary-column">
+            <section className="welcome">
+              <div className="welcome-kicker">UNE NAVIGATION PLUS SIMPLE</div>
+              <h1>Trouvez ce que vous cherchez<span>.</span></h1>
+              <p>Décrivez ce que vous voulez faire. FABLE repère la bonne rubrique et vous indique où aller.</p>
+            </section>
 
-          <section className="panel ask-panel">
-            <div className="panel-head"><span className="step-index">02</span><div><h3>Pose ta question</h3><p>Écris naturellement, en français ou en anglais.</p></div></div>
-            <form onSubmit={findDestination}>
-              <label htmlFor="web-goal">CE QUE TU VEUX FAIRE</label>
-              <textarea id="web-goal" className="question-input" value={goal} onChange={(event) => setGoal(event.target.value.slice(0, 300))} placeholder="Ex. : Où sont mes dernières commandes ?" rows={4} disabled={!page || busy} />
+            <section className="search-panel" id="recherche">
+              <div className="panel-overline">VOTRE DEMANDE</div>
+              <form onSubmit={findDestination}>
+                <label className="visually-hidden" htmlFor="web-goal">Que cherchez-vous ?</label>
+                <textarea id="web-goal" className="question-input" value={goal} onChange={(event) => setGoal(event.target.value.slice(0, 300))} placeholder="Ex. : Où trouver mes dernières commandes ?" rows={2} disabled={!page || busy} />
+                <div className="search-bottom">
+                  <span className="input-hint">{page ? `Page prête · ${page.elements.length} éléments analysables` : "Chargez une page ou lancez la démo pour commencer."}</span>
+                  <button className="find-button" type="submit" disabled={!page || !goal.trim() || busy}>{busy ? "Recherche…" : "Trouver la réponse"} <span>→</span></button>
+                </div>
+              </form>
               <div className="example-prompts">
-                <span>ESSAIE :</span>
+                <span>EXEMPLES</span>
                 {EXAMPLES.map((example) => <button key={example} type="button" disabled={!page || busy} onClick={() => setGoal(example)}>{example}</button>)}
               </div>
-              <button className="find-button" type="submit" disabled={!page || !goal.trim() || busy}>
-                {busy ? "Je cherche…" : "Trouver la réponse"} <span>✦</span>
-              </button>
-            </form>
+            </section>
 
-            <div className="answer-area" aria-live="polite">
-              <div className="answer-topline"><span className="answer-spark">✦</span><span>RÉPONSE DE FABLE</span><span className="answer-rule" /></div>
+            <section className="answer-panel" aria-live="polite">
+              <div className="answer-heading"><span>RÉSULTAT</span><span className="answer-line" /></div>
               <p className="answer-text">{message}</p>
               {matches.length > 0 && <div className="answer-results">
                 {matches.map((item, index) => <article className="answer-result" key={item.id}>
                   <span className="result-number">0{index + 1}</span>
-                  <span className="result-copy"><strong>{item.name}</strong><small>{item.href ? "Lien correspondant à ta demande" : "Élément repéré sur la page"}</small></span>
+                  <span className="result-copy"><strong>{item.name}</strong><small>{item.href ? "Lien correspondant à votre demande" : "Élément repéré sur la page"}</small></span>
                   {page?.source === "Démo interactive" && DEMO_PATHS[item.id]
                     ? <button className="route-button" type="button" onClick={() => setDemoPath(item.id)}>Voir le parcours <span>→</span></button>
                     : item.href ? <a href={item.href} target="_blank" rel="noreferrer">Ouvrir <span>↗</span></a> : <span className="manual-action">À repérer</span>}
@@ -195,16 +182,59 @@ export default function App() {
                 <strong>{DEMO_PATHS[demoPath]}</strong>
                 <button type="button" onClick={() => setDemoPath(null)}>Fermer</button>
               </div>}
-            </div>
-          </section>
-        </div>
-      </section>
+            </section>
 
-      <footer className="footer">
-        <a className="footer-brand" href="#">FABLE<span>®</span></a>
-        <span>{modelStatus}</span>
-        <span>TES ACTIONS RESTENT LES TIENNES</span>
-      </footer>
-    </main>
+            <section className="features" id="fonctionnalites">
+              <div className="section-heading"><span>CE QUE FABLE FAIT</span><span className="answer-line" /></div>
+              <div className="feature-grid">
+                <article className="feature-card"><span className="feature-index">01</span><h3>Comprend la demande</h3><p>Formulez votre recherche avec vos propres mots.</p></article>
+                <article className="feature-card"><span className="feature-index">02</span><h3>Repère la rubrique</h3><p>Les résultats viennent des éléments réellement importés.</p></article>
+                <article className="feature-card"><span className="feature-index">03</span><h3>Vous gardez la main</h3><p>FABLE guide. Vous décidez quoi ouvrir et quoi faire.</p></article>
+              </div>
+            </section>
+          </div>
+
+          <aside className="right-column">
+            <section className="demo-panel">
+              <div className="demo-panel-kicker">POUR COMMENCER</div>
+              <h2>Découvrez FABLE</h2>
+              <p>Essayez sur une boutique fictive et voyez comment FABLE retrouve une rubrique.</p>
+              <button className="demo-button" type="button" onClick={loadDemo}>Lancer la démo <span>→</span></button>
+              <div className="demo-note">Aucune inscription nécessaire</div>
+            </section>
+
+            <section className="import-panel">
+              <div className="side-panel-heading"><h2>Importer une page</h2><span>01</span></div>
+              <p>Collez les liens ou le contenu copié depuis un site.</p>
+              <form onSubmit={importManual}>
+                <label className="visually-hidden" htmlFor="page-content">Liens ou contenu de page</label>
+                <textarea id="page-content" value={pasteText} onChange={(event) => { setPasteText(event.target.value.slice(0, 12000)); setPasteHtml(""); }} onPaste={handlePaste} placeholder={"Mes commandes | https://site.fr/commandes\nAide | https://site.fr/aide"} rows={4} />
+                <button className="import-button" type="submit" disabled={!pasteText.trim() && !pasteHtml}>Importer le contenu <span>→</span></button>
+              </form>
+              <div className={page ? "page-state is-loaded" : "page-state"}>
+                <span className="state-indicator" />
+                <span><strong>{page ? page.title : "Aucune page chargée"}</strong><small>{page ? `${page.elements.length} éléments · ${page.source}` : "Prêt quand vous l'êtes"}</small></span>
+              </div>
+            </section>
+
+            <section className="recent-panel">
+              <div className="side-panel-heading"><h2>Recherches récentes</h2><span>{String(recentSearches.length).padStart(2, "0")}</span></div>
+              {recentSearches.length ? <ul>{recentSearches.map((item) => <li key={item}><button type="button" onClick={() => setGoal(item)}>{item}</button></li>)}</ul> : <p className="empty-recent">Vos recherches apparaîtront ici au fur et à mesure.</p>}
+            </section>
+
+            <section className="about-panel" id="a-propos">
+              <span>CONFIDENTIALITÉ</span>
+              <p>Analyse lancée à votre demande. Aucune action n'est effectuée à votre place.</p>
+            </section>
+          </aside>
+        </div>
+
+        <footer className="footer">
+          <a className="footer-wordmark" href="#accueil">FABLE<span>.</span></a>
+          <span>{modelStatus}</span>
+          <span>VOS ACTIONS RESTENT LES VÔTRES</span>
+        </footer>
+      </main>
+    </div>
   );
 }
