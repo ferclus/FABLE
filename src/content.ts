@@ -18,7 +18,7 @@
     const aria = element.getAttribute("aria-label");
     const title = element.getAttribute("title");
     const text = (element.innerText || element.textContent || "").trim();
-    return (aria || title || text).replace(/\\s+/g, " ").slice(0, 120);
+    return (aria || title || text).replace(/\s+/g, " ").slice(0, 120);
   }
 
   function scanPage(): ScannedElement[] {
