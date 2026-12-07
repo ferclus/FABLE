@@ -76,7 +76,7 @@ export default function App() {
     }
     setPage(imported);
     setMatches([]);
-    setMessage(`C'est importé : ${imported.elements.length} éléments trouvés. Dis-moi ce que tu cherches.`);
+    setMessage(`Import terminé : ${imported.elements.length} liens et ${imported.content.length} extraits de texte. Dis-moi ce que tu cherches.`);
   }
 
   async function findDestination(event: FormEvent<HTMLFormElement>) {
