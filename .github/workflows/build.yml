@@ -2,7 +2,7 @@ name: Build FABLE
 
 on:
   push:
-    branches: ["main", "release/v2.0-web", "fix/**"]
+    branches: ["main", "release/v2.0-web", "fix/**", "design/**"]
   pull_request:
     branches: ["main", "release/v2.0-web"]
 
