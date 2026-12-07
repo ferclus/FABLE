@@ -15,7 +15,7 @@ const DEMO_ELEMENTS: PageElement[] = [
   { id: "demo-search", tagName: "button", role: "button", name: "Search products", href: null }
 ];
 
-const EXAMPLES = [
+const DEMO_PATHS: Record<string, string> = {\n  "demo-orders": "MONO Market  ›  Mon compte  ›  Mes commandes",\n  "demo-account": "MONO Market  ›  Mon compte",\n  "demo-support": "MONO Market  ›  Aide  ›  Service client",\n  "demo-shipping": "MONO Market  ›  Livraison et retours",\n  "demo-cart": "MONO Market  ›  Panier"\n};\n\nconst EXAMPLES = [
   "Où sont mes commandes ?",
   "Comment contacter le service client ?",
   "Où est mon panier ?"
@@ -28,7 +28,7 @@ export default function App() {
   const [goal, setGoal] = useState("");
   const [message, setMessage] = useState("Charge la démo pour essayer FABLE, ou importe les liens d'un site.");
   const [busy, setBusy] = useState(false);
-  const [matches, setMatches] = useState<PageElement[]>([]);
+  const [matches, setMatches] = useState<PageElement[]>([]);\n  const [demoPath, setDemoPath] = useState<string | null>(null);
   const [modelStatus, setModelStatus] = useState("IA locale · aucune API payante");
 
   function loadDemo() {
@@ -173,8 +173,15 @@ export default function App() {
                 {matches.map((item, index) => <article className="answer-result" key={item.id}>
                   <span className="result-number">0{index + 1}</span>
                   <span className="result-copy"><strong>{item.name}</strong><small>{item.href ? "Lien correspondant à ta demande" : "Élément repéré sur la page"}</small></span>
-                  {item.href ? <a href={item.href} target="_blank" rel="noreferrer">Ouvrir <span>↗</span></a> : <span className="manual-action">À repérer</span>}
+                  {page?.source === "Démo interactive" && DEMO_PATHS[item.id]
+                    ? <button className="route-button" type="button" onClick={() => setDemoPath(item.id)}>Voir le parcours <span>→</span></button>
+                    : item.href ? <a href={item.href} target="_blank" rel="noreferrer">Ouvrir <span>↗</span></a> : <span className="manual-action">À repérer</span>}
                 </article>)}
+              </div>}
+              {demoPath && page?.source === "Démo interactive" && <div className="demo-route" role="status">
+                <span>PARCOURS DANS LA DÉMO</span>
+                <strong>{DEMO_PATHS[demoPath]}</strong>
+                <button type="button" onClick={() => setDemoPath(null)}>Fermer</button>
               </div>}
             </div>
           </section>
