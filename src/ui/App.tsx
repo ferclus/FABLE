@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 
 type PageElement = {
   id: string;
@@ -14,7 +15,7 @@ export default function App() {
   const [message, setMessage] = useState("Describe what you want to find on this page.");
   const [busy, setBusy] = useState(false);
 
-  async function findOnPage(event: React.FormEvent<HTMLFormElement>) {
+  async function findOnPage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!request.trim() || busy) return;
     setBusy(true);
