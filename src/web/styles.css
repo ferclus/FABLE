@@ -135,3 +135,10 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
   .panel { padding:16px; }
   .footer { flex-wrap:wrap; }
 }
+
+.route-button { padding:7px 9px; border:1px solid #9169b6; border-radius:8px; color:#e4caff; background:#a875d522; font-size:9px; font-weight:700; white-space:nowrap; cursor:pointer; }
+.route-button:hover { background:#a875d544; }
+.demo-route { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px 12px; margin-top:12px; padding:12px; border:1px solid #a77bd066; border-radius:10px; background:#a875d51a; }
+.demo-route>span { grid-column:1/-1; color:#c9a2f1; font-size:7px; font-weight:700; letter-spacing:.15em; }
+.demo-route strong { color:#f1e7ff; font-size:10px; line-height:1.5; }
+.demo-route button { border:0; color:#cbb6df; background:transparent; font-size:8px; cursor:pointer; }
