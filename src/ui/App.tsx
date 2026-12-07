@@ -31,6 +31,10 @@ export default function App() {
         return;
       }
 
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content.js"]
+      });
       const result = await chrome.tabs.sendMessage(tab.id, { type: "FABLE_SCAN_PAGE" });
       const elements = (result?.elements || []) as PageElement[];
       if (!elements.length) {
