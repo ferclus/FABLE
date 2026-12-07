@@ -4,7 +4,7 @@ import { SemanticProvider } from "../ai/providers/SemanticProvider";
 import { validateNavigationPlan } from "../ai/validatePlan";
 import type { PageElement } from "../ai/types";
 
-type ImportedPage = { title: string; elements: PageElement[]; source: string };
+import { importPageContent, type ImportedPage } from "./importPage";
 
 const provider = new SemanticProvider();
 const DEMO_ELEMENTS: PageElement[] = [
@@ -15,49 +15,6 @@ const DEMO_ELEMENTS: PageElement[] = [
   { id: "demo-cart", tagName: "a", role: "link", name: "Shopping bag", href: "https://mono.example/cart" },
   { id: "demo-search", tagName: "button", role: "button", name: "Search products", href: null }
 ];
-
-function importClipboard(event: ClipboardEvent<HTMLTextAreaElement>): ImportedPage | null {
-  const html = event.clipboardData.getData("text/html");
-  const plain = event.clipboardData.getData("text/plain");
-  const elements: PageElement[] = [];
-
-  if (html) {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    const title = doc.title || "Pasted website content";
-    doc.querySelectorAll("a[href],button,[role='button'],[role='link']").forEach((node, index) => {
-      const element = node as HTMLElement;
-      const name = (element.getAttribute("aria-label") || element.getAttribute("title") || element.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120);
-      if (!name) return;
-      let href: string | null = null;
-      if (element instanceof HTMLAnchorElement || element.tagName.toLowerCase() === "a") {
-        try {
-          const parsed = new URL(element.getAttribute("href") || "", window.location.href);
-          if (parsed.protocol === "https:" || parsed.protocol === "http:") href = parsed.href.split("#")[0].split("?")[0].slice(0, 300);
-        } catch { /* Ignore invalid or unsafe destinations. */ }
-      }
-      elements.push({ id: `paste-${index}`, tagName: element.tagName.toLowerCase(), role: element.getAttribute("role"), name, href });
-    });
-    if (elements.length) return { title, elements: elements.slice(0, 150), source: "Clipboard HTML" };
-  }
-
-  const lines = plain.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  for (const [index, line] of lines.entries()) {
-    const match = line.match(/(https?:\/\/[^\s<>]+)/i);
-    if (!match) continue;
-    const urlText = match[1].replace(/[),.;]+$/, "");
-    let href: string;
-    try {
-      const parsed = new URL(urlText);
-      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") continue;
-      parsed.search = "";
-      parsed.hash = "";
-      href = parsed.href.slice(0, 300);
-    } catch { continue; }
-    const name = line.replace(match[1], "").replace(/[|•–-]/g, " ").trim() || new URL(href).hostname;
-    elements.push({ id: `paste-${index}`, tagName: "a", role: "link", name: name.slice(0, 120), href });
-  }
-  return elements.length ? { title: "Pasted links", elements: elements.slice(0, 150), source: "Pasted URLs" } : null;
-}
 
 export default function App() {
   const [page, setPage] = useState<ImportedPage | null>(null);
@@ -78,7 +35,7 @@ export default function App() {
   }
 
   function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
-    const imported = importClipboard(event);
+    const imported = importPageContent(event.clipboardData.getData("text/html"), event.clipboardData.getData("text/plain"), window.location.href);
     if (imported) {
       setPage(imported);
       setMatches([]);
@@ -89,9 +46,7 @@ export default function App() {
 
   function importManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const imported = importClipboard({
-      clipboardData: { getData: (type: string) => type === "text/plain" ? pasteText : "" }
-    } as ClipboardEvent<HTMLTextAreaElement>);
+    const imported = importPageContent("", pasteText, window.location.href);
     if (!imported) {
       setMessage("I couldn't find any URLs. Paste links with their labels, one per line, or copy a section of a page that includes links.");
       return;
