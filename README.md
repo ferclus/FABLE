@@ -45,7 +45,7 @@ npm install
 npm run build
 ```
 
-GitHub Actions runs the same type-check and production build for pull requests and pushes to `main`.
+GitHub Actions runs the navigation-plan validation tests, TypeScript type-check, and production build for pull requests and pushes to `main`.
 
 A successful build confirms that the extension bundles and type-checks. It does **not** replace a real Chrome runtime test. The first release candidate still needs manual testing in Chrome, especially the first model download and inference.
 
