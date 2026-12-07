@@ -1,12 +1,10 @@
 import { useState } from "react";
 import type { ClipboardEvent, FormEvent } from "react";
-import { SemanticProvider } from "../ai/providers/SemanticProvider";
 import { matchNavigationIntent } from "../ai/intentMatcher";
 import { validateNavigationPlan } from "../ai/validatePlan";
 import type { PageElement } from "../ai/types";
 import { importPageContent, type ImportedPage } from "./importPage";
 
-const provider = new SemanticProvider();
 
 const DEMO_ELEMENTS: PageElement[] = [
   { id: "demo-orders", tagName: "a", role: "link", name: "My orders", href: "https://mono.example/account/orders" },
@@ -83,6 +81,8 @@ export default function App() {
         return;
       }
 
+      const { SemanticProvider } = await import("../ai/providers/SemanticProvider");
+      const provider = new SemanticProvider();
       const plan = await provider.createNavigationPlan(goal.trim(), page.elements);
       const safePlan = validateNavigationPlan(plan, page.elements);
       const byId = new Map(page.elements.map((item) => [item.id, item]));
