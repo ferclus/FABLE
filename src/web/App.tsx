@@ -15,7 +15,15 @@ const DEMO_ELEMENTS: PageElement[] = [
   { id: "demo-search", tagName: "button", role: "button", name: "Search products", href: null }
 ];
 
-const DEMO_PATHS: Record<string, string> = {\n  "demo-orders": "MONO Market  ›  Mon compte  ›  Mes commandes",\n  "demo-account": "MONO Market  ›  Mon compte",\n  "demo-support": "MONO Market  ›  Aide  ›  Service client",\n  "demo-shipping": "MONO Market  ›  Livraison et retours",\n  "demo-cart": "MONO Market  ›  Panier"\n};\n\nconst EXAMPLES = [
+const DEMO_PATHS: Record<string, string> = {
+  "demo-orders": "MONO Market  ›  Mon compte  ›  Mes commandes",
+  "demo-account": "MONO Market  ›  Mon compte",
+  "demo-support": "MONO Market  ›  Aide  ›  Service client",
+  "demo-shipping": "MONO Market  ›  Livraison et retours",
+  "demo-cart": "MONO Market  ›  Panier"
+};
+
+const EXAMPLES = [
   "Où sont mes commandes ?",
   "Comment contacter le service client ?",
   "Où est mon panier ?"
@@ -28,7 +36,8 @@ export default function App() {
   const [goal, setGoal] = useState("");
   const [message, setMessage] = useState("Charge la démo pour essayer FABLE, ou importe les liens d'un site.");
   const [busy, setBusy] = useState(false);
-  const [matches, setMatches] = useState<PageElement[]>([]);\n  const [demoPath, setDemoPath] = useState<string | null>(null);
+  const [matches, setMatches] = useState<PageElement[]>([]);
+  const [demoPath, setDemoPath] = useState<string | null>(null);
   const [modelStatus, setModelStatus] = useState("IA locale · aucune API payante");
 
   function loadDemo() {
