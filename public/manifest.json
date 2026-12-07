@@ -3,7 +3,7 @@
   "name": "FABLE",
   "version": "0.1.0",
   "description": "Your web, understood.",
-  "permissions": ["sidePanel", "storage", "activeTab"],
+  "permissions": ["sidePanel", "storage", "activeTab", "scripting"],
   "action": {
     "default_title": "Open FABLE"
   },
@@ -12,12 +12,5 @@
   },
   "side_panel": {
     "default_path": "sidepanel.html"
-  },
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }
