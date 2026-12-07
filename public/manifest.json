@@ -1,9 +1,22 @@
 {
   "manifest_version": 3,
   "name": "FABLE",
-  "version": "0.1.0",
-  "description": "Your web, understood.",
-  "permissions": ["sidePanel", "storage", "activeTab", "scripting"],
+  "version": "1.0.0",
+  "description": "A local-first browser guide that helps you find things on websites.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://huggingface.co/*",
+    "https://cdn-lfs.huggingface.co/*",
+    "https://*.xethub.hf.co/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
   "action": {
     "default_title": "Open FABLE"
   },

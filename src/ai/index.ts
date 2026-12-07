@@ -1,7 +1,7 @@
 import type { AIProvider } from "./types";
-import { LocalProvider } from "./providers/LocalProvider";
+import { SemanticProvider } from "./providers/SemanticProvider";
 
-let activeProvider: AIProvider = new LocalProvider();
+let activeProvider: AIProvider = new SemanticProvider();
 
 export function getAIProvider(): AIProvider {
   return activeProvider;
