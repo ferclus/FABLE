@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { getAIProvider } from "../ai";
+import { validateNavigationPlan } from "../ai/validatePlan";
 
 type PageElement = {
   id: string;
@@ -36,24 +38,18 @@ export default function App() {
         return;
       }
 
-      const terms = request.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
-      const scored = elements.map((element) => {
-        const label = element.name.toLowerCase();
-        const href = (element.href || "").toLowerCase();
-        const score = terms.reduce((total, term) => {
-          if (term.length < 3) return total;
-          return total + (label.includes(term) ? 3 : 0) + (href.includes(term) ? 1 : 0);
-        }, 0);
-        return { element, score };
-      }).filter((item) => item.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5)
-        .map((item) => item.element);
+      const provider = getAIProvider();
+      const plan = await provider.createNavigationPlan(request, elements);
+      const safePlan = validateNavigationPlan(plan, elements);
+      const byId = new Map(elements.map((element) => [element.id, element]));
+      const suggestions = safePlan.steps
+        .map((step) => byId.get(step.targetId))
+        .filter((element): element is PageElement => Boolean(element));
 
-      setMatches(scored);
-      setMessage(scored.length
-        ? "I found a few possible places. Choose one to highlight it."
-        : "I scanned the page but couldn't identify a clear match. Try different words.");
+      setMatches(suggestions);
+      setMessage(suggestions.length
+        ? `${provider.name}: ${safePlan.explanation} Choose a result to highlight it.`
+        : `${provider.name}: ${safePlan.explanation}`);
     } catch {
       setMessage("FABLE couldn't reach this page. Reload the page after enabling the extension, then try again.");
     } finally {
@@ -104,7 +100,7 @@ export default function App() {
         <button className="submit" type="submit" disabled={!request.trim() || busy}>
           {busy ? "Scanning…" : "Find on this page"} <span>→</span>
         </button>
-        <p className="note">FABLE only inspects visible links and buttons in this preview.</p>
+        <p className="note">Offline preview uses local matching. No external AI service or API key is used.</p>
       </form>
 
       <section className="results" aria-live="polite">
